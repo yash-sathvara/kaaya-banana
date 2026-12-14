@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import section4Video from '../assets/videos/section_final/section-4.mp4'
+import section4Video from '../assets/videos/section_final/section-4-clean.mp4'
 
 interface TraitItem {
   label: string
@@ -200,6 +200,12 @@ export function MeetKunjuSection() {
               disablePictureInPicture
               controlsList="nodownload noplaybackrate nofullscreen"
               className="pointer-events-none max-h-[520px] w-full object-contain"
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 49% 49% at 50% 50%, #000 94%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 49% 49% at 50% 50%, #000 94%, transparent 100%)',
+              }}
               aria-label="Kunju enjoying Kaaya Kerala banana chips"
             />
           </div>
