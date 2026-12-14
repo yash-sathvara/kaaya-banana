@@ -38,13 +38,12 @@ export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 bg-[#1B331F] text-[#FAF5E4] transition-shadow duration-300 ${
-        isScrolled
-          ? 'border-b border-white/10 shadow-lg shadow-black/20'
-          : 'border-b border-transparent'
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 bg-[#1B331F] text-[#FAF5E4] transition-shadow duration-300 ${isScrolled
+        ? 'border-b border-white/10 shadow-lg shadow-black/20'
+        : 'border-b border-transparent'
+        }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-20">
         {/* Brand Logo */}
         <a
           href="#top"

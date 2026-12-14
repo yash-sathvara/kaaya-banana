@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 import { CartDrawer, type CartItem } from './components/CartDrawer'
 import { Header } from './components/Header'
 import { HeroCanvasSection } from './components/HeroCanvasSection'
+import { HowItsMadeSection } from './components/HowItsMadeSection'
 import { MeetKunjuSection } from './components/MeetKunjuSection'
 import { ShopSection } from './components/ShopSection'
 import type { PackWeight, Product } from './data/products'
@@ -73,6 +74,7 @@ function App() {
 
       <main>
         <HeroCanvasSection />
+        <HowItsMadeSection />
         <ShopSection onAddToCart={handleAddToCart} />
         <MeetKunjuSection />
       </main>

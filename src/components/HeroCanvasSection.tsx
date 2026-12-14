@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Play } from 'lucide-react'
 import packetYellow from '../assets/images/packet-yellow.png'
+import { drawCoverFrame } from '../utils/canvas'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -14,42 +15,6 @@ const frameModules = import.meta.glob('../assets/frames/section-1/*.webp', {
 const FRAME_URLS = Object.keys(frameModules)
   .sort()
   .map((key) => frameModules[key])
-
-function drawCoverFrame(canvas: HTMLCanvasElement, img: HTMLImageElement) {
-  if (!img.complete || img.naturalWidth === 0) return
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
-  const rect = canvas.getBoundingClientRect()
-  if (rect.width === 0 || rect.height === 0) return
-
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const targetWidth = Math.round(rect.width * dpr)
-  const targetHeight = Math.round(rect.height * dpr)
-
-  if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
-    canvas.width = targetWidth
-    canvas.height = targetHeight
-  }
-
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, rect.width, rect.height)
-
-  const scale = Math.max(
-    rect.width / img.naturalWidth,
-    rect.height / img.naturalHeight,
-  )
-  const drawWidth = img.naturalWidth * scale
-  const drawHeight = img.naturalHeight * scale
-
-  // Keep Kunju (on the right side of the frame) well-framed on narrow screens
-  const horizontalBias = rect.width < 768 ? 0.68 : 0.5
-  const offsetX = (rect.width - drawWidth) * horizontalBias
-  const offsetY = (rect.height - drawHeight) * 0.5
-
-  ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight)
-}
 
 export function HeroCanvasSection() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -71,7 +36,8 @@ export function HeroCanvasSection() {
       const clamped = Math.max(0, Math.min(FRAME_URLS.length - 1, index))
       const img = images[clamped]
       if (!img || !img.complete || img.naturalWidth === 0) return
-      drawCoverFrame(canvasEl, img)
+      const horizontalBias = window.innerWidth < 768 ? 0.68 : 0.5
+      drawCoverFrame(canvasEl, img, horizontalBias)
       lastDrawnFrame = clamped
     }
 
@@ -221,7 +187,7 @@ export function HeroCanvasSection() {
               </a>
 
               <a
-                href="#meet-kunju"
+                href="#how-its-made"
                 className="inline-flex items-center gap-2 rounded-full border border-[#FAF5E4]/35 bg-[#1B331F]/45 px-5 py-3 text-sm font-semibold text-[#FAF5E4] backdrop-blur-xs transition-colors duration-200 hover:border-[#FAF5E4]/70 hover:bg-[#1B331F]/75"
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
