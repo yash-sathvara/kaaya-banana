@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { CartDrawer, type CartItem } from './components/CartDrawer'
+import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { HeroCanvasSection } from './components/HeroCanvasSection'
 import { HowItsMadeSection } from './components/HowItsMadeSection'
@@ -78,6 +79,8 @@ function App() {
         <ShopSection onAddToCart={handleAddToCart} />
         <MeetKunjuSection />
       </main>
+
+      <Footer />
 
       <CartDrawer
         isOpen={isCartOpen}
