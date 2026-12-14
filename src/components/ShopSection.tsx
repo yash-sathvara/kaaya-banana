@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check } from 'lucide-react'
 import {
   PACK_WEIGHTS,
@@ -7,15 +9,75 @@ import {
   type Product,
 } from '../data/products'
 
+gsap.registerPlugin(ScrollTrigger)
+
 interface ShopSectionProps {
   onAddToCart: (product: Product, weight: PackWeight) => void
 }
 
 export function ShopSection({ onAddToCart }: ShopSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const headingRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLElement | null)[]>([])
+
   const [selectedWeights, setSelectedWeights] = useState<Record<string, PackWeight>>(() =>
     Object.fromEntries(PRODUCTS.map((product) => [product.id, '150 g'])),
   )
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current
+    if (!sectionEl) return
+
+    const ctx = gsap.context(() => {
+      if (headingRef.current) {
+        gsap.fromTo(
+          headingRef.current,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 82%',
+              toggleActions: 'play none none reverse',
+            },
+          },
+        )
+      }
+
+      cardRefs.current.forEach((cardEl, index) => {
+        if (!cardEl) return
+        const fromLeft = index < 2
+        // Slight stagger from outer/inner pair so they land together smoothly
+        const delay = index === 1 || index === 2 ? 0 : 0.08
+
+        gsap.fromTo(
+          cardEl,
+          {
+            opacity: 0,
+            x: fromLeft ? -140 : 140,
+          },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.85,
+            delay,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 70%',
+              toggleActions: 'play none none reverse',
+            },
+          },
+        )
+      })
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
 
   const handleWeightChange = (productId: string, weight: PackWeight) => {
     setSelectedWeights((prev) => ({ ...prev, [productId]: weight }))
@@ -31,12 +93,13 @@ export function ShopSection({ onAddToCart }: ShopSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="shop"
-      className="w-full bg-[#F3B51A] px-4 pb-20 pt-24 text-[#2A1F18] sm:px-6 sm:pb-24 sm:pt-28 lg:px-8"
+      className="w-full overflow-hidden bg-[#F3B51A] px-4 pb-20 pt-24 text-[#2A1F18] sm:px-6 sm:pb-24 sm:pt-28 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Heading */}
-        <div className="mx-auto max-w-2xl text-center">
+        <div ref={headingRef} className="mx-auto max-w-2xl text-center">
           <h2 className="font-serif text-4xl font-bold tracking-tight text-[#2A1F18] sm:text-5xl">
             Pick your crunch
           </h2>
@@ -47,7 +110,7 @@ export function ShopSection({ onAddToCart }: ShopSectionProps) {
 
         {/* 4-Column Product Grid */}
         <div className="mt-16 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {PRODUCTS.map((product) => {
+          {PRODUCTS.map((product, index) => {
             const activeWeight = selectedWeights[product.id] ?? '150 g'
             const price = product.prices[activeWeight]
             const isAdded = recentlyAddedId === product.id
@@ -55,6 +118,9 @@ export function ShopSection({ onAddToCart }: ShopSectionProps) {
             return (
               <article
                 key={product.id}
+                ref={(el) => {
+                  cardRefs.current[index] = el
+                }}
                 className="group flex flex-col rounded-2xl bg-[#FAF5E4] p-4 shadow-md shadow-black/10 transition-transform duration-300 hover:-translate-y-1 sm:p-5"
               >
                 {/* Packet Image Area (popping above card top edge) */}
@@ -89,11 +155,10 @@ export function ShopSection({ onAddToCart }: ShopSectionProps) {
                         key={weight}
                         type="button"
                         onClick={() => handleWeightChange(product.id, weight)}
-                        className={`cursor-pointer rounded-lg py-1.5 text-xs font-semibold transition-colors duration-200 sm:text-sm ${
-                          isSelected
-                            ? 'bg-[#3A281E] text-[#FAF5E4] shadow-sm'
-                            : 'text-[#2A1F18]/75 hover:text-[#2A1F18]'
-                        }`}
+                        className={`cursor-pointer rounded-lg py-1.5 text-xs font-semibold transition-colors duration-200 sm:text-sm ${isSelected
+                          ? 'bg-[#3A281E] text-[#FAF5E4] shadow-sm'
+                          : 'text-[#2A1F18]/75 hover:text-[#2A1F18]'
+                          }`}
                       >
                         {weight}
                       </button>
@@ -109,11 +174,10 @@ export function ShopSection({ onAddToCart }: ShopSectionProps) {
                   <button
                     type="button"
                     onClick={() => handleAdd(product, activeWeight)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 sm:text-sm ${
-                      isAdded
-                        ? 'bg-[#1B331F] text-[#FAF5E4]'
-                        : 'bg-[#F3B51A] text-[#2A1F18] hover:bg-[#e5a812]'
-                    }`}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 sm:text-sm ${isAdded
+                      ? 'bg-[#1B331F] text-[#FAF5E4]'
+                      : 'bg-[#F3B51A] text-[#2A1F18] hover:bg-[#e5a812]'
+                      }`}
                   >
                     {isAdded ? (
                       <>
