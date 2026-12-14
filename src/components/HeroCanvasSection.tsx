@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowDown, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import packetYellow from '../assets/images/packet-yellow.png'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -57,7 +57,6 @@ export function HeroCanvasSection() {
   const scrimRef = useRef<HTMLDivElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const packetRef = useRef<HTMLDivElement>(null)
-  const scrollHintRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const sectionEl = sectionRef.current
@@ -100,7 +99,7 @@ export function HeroCanvasSection() {
     const ctx = gsap.context(() => {
       gsap.set(scrimRef.current, { opacity: 0 })
       gsap.set(copyRef.current, { opacity: 0, y: 28 })
-      gsap.set(packetRef.current, { opacity: 0, y: 24, scale: 0.9 })
+      gsap.set(packetRef.current, { opacity: 0, yPercent: -160, scale: 0.95 })
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -124,18 +123,6 @@ export function HeroCanvasSection() {
               renderFrame(target)
             }
           },
-        },
-        0,
-      )
-
-      // Fade out scroll hint quickly
-      tl.to(
-        scrollHintRef.current,
-        {
-          opacity: 0,
-          y: 12,
-          duration: 0.12,
-          ease: 'power1.out',
         },
         0,
       )
@@ -166,10 +153,19 @@ export function HeroCanvasSection() {
         packetRef.current,
         {
           opacity: 1,
-          y: 0,
+          duration: 0.08,
+          ease: 'none',
+        },
+        0.56,
+      )
+
+      tl.to(
+        packetRef.current,
+        {
+          yPercent: 0,
           scale: 1,
-          duration: 0.24,
-          ease: 'back.out(1.2)',
+          duration: 0.26,
+          ease: 'power3.out',
         },
         0.56,
       )
@@ -248,17 +244,6 @@ export function HeroCanvasSection() {
 
           {/* Right Spacer for Kunju + Rope on Canvas */}
           <div className="hidden lg:col-span-4 lg:block" aria-hidden="true" />
-        </div>
-
-        {/* Initial Scroll Prompt */}
-        <div
-          ref={scrollHintRef}
-          className="pointer-events-none absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 text-[#FAF5E4]/80"
-        >
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
-            Scroll to pull the rope
-          </span>
-          <ArrowDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
         </div>
       </div>
     </section>

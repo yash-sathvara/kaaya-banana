@@ -10,9 +10,9 @@ Instead of scrubbing an HTML `<video>` element's `currentTime` (which causes fra
    - `Lenis` provides smooth wheel inertia and emits `ScrollTrigger.update` on scroll.
    - `gsap.ticker` drives `lenis.raf(time * 1000)` with `lagSmoothing(0)` so scroll progress and GSAP timelines stay locked together.
 4. **Hero Timeline (`0% → 100%` of `300vh`):**
-   - `0% → 68%`: Scrubs `frame` index from `0` to `105`.
-   - `0% → 12%`: Fades out the `"Scroll to pull the rope"` prompt.
-   - `50% → 80%`: Fades in the readability gradient scrim, left headline/CTAs, and center `packet-yellow.png` reveal.
+   - `0% → 68%`: Scrubs `frame` index from `0` to `105` as Kunju walks in, grabs the rope, and holds up the chip.
+   - `50% → 82%`: Fades in the readability gradient scrim and left headline/CTA block (`copyRef`).
+   - `56% → 82%`: Reveals `packet-yellow.png` (`packetRef`) from hidden (`opacity: 0, yPercent: -160`) above the stage, dropping smoothly downward (`yPercent: 0`, `power3.out`) and standing steady in the center from `82% → 100%`.
 
 ## 2. Storefront & Cart State (`App.tsx`, `products.ts`, `ShopSection.tsx`, `CartDrawer.tsx`)
 

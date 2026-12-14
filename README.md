@@ -5,7 +5,7 @@ An interactive, scroll-animated product showcase and storefront for **Kaaya Kera
 ## Features Implemented
 
 - **Fixed Brand Header (`src/components/Header.tsx`):** Forest-green (`#1B331F`) navigation bar with the Kaaya logo, smooth-scroll links (`How it's made`, `Shop`, `Meet Kunju`), responsive mobile drawer, and a live `Cart` pill badge.
-- **Scroll-Scrubbed Hero Canvas (`src/components/HeroCanvasSection.tsx`):** Pinned `100vh` HTML `<canvas>` inside a `300vh` scroll container that scrubs **106 WebP frames** (`src/assets/frames/section-1/`) via GSAP `ScrollTrigger` + `Lenis`, revealing the `"Kerala's golden crunch."` headline, CTAs, and `packet-yellow.png` as Kunju pulls the rope.
+- **Scroll-Scrubbed Hero Canvas (`src/components/HeroCanvasSection.tsx`):** Pinned `100vh` HTML `<canvas>` inside a `300vh` scroll container that scrubs **106 WebP frames** (`src/assets/frames/section-1/`) via GSAP `ScrollTrigger` + `Lenis`, revealing the `"Kerala's golden crunch."` headline, CTAs, and `packet-yellow.png` dropping smoothly from top to center as Kunju pulls the rope.
 - **Shop Section — "Pick your crunch" (`src/components/ShopSection.tsx`):** 4-column product grid (`Classic Salted`, `Malabar Pepper`, `Sharkara Varatti`, `Kanthari Chilli`) with `150 g` / `400 g` weight toggles, dynamic pricing, and `Add to cart` feedback.
 - **Slide-Over Cart Drawer (`src/components/CartDrawer.tsx`):** Live item management (`+` / `-` quantity, remove), subtotal calculation, and a `₹499` free-shipping progress bar.
 - **Meet Kunju Section (`src/components/MeetKunjuSection.tsx`):** Two-column character bio with custom SVG trait icons (`Variety`, `Hometown`, `Height`, `Favourite Flavour`) and a left media slot ready for a looping `videoSrc` (with mute/unmute toggle).
