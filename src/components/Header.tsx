@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu, ShoppingBag, X } from 'lucide-react'
+import bananaLogo from '../assets/images/banana-logo.png'
 import bananaLogoName from '../assets/images/banana-logo-name.png'
 
 interface NavItem {
@@ -19,17 +20,35 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [showFullHeader, setShowFullHeader] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24)
+      const heroEl = document.getElementById('hero')
+      if (!heroEl) {
+        setShowFullHeader(true)
+        return
+      }
+
+      const rect = heroEl.getBoundingClientRect()
+      const scrollable = Math.max(1, heroEl.offsetHeight - window.innerHeight)
+      const heroProgress = -rect.top / scrollable
+
+      const isFull = heroProgress >= 0.55
+      setShowFullHeader(isFull)
+      if (!isFull) {
+        setMobileMenuOpen(false)
+      }
     }
 
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
   }, [])
 
   const handleNavClick = () => {
@@ -38,28 +57,34 @@ export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 bg-[#1B331F] text-[#FAF5E4] transition-shadow duration-300 ${isScrolled
-        ? 'border-b border-white/10 shadow-lg shadow-black/20'
-        : 'border-b border-transparent'
-        }`}
+      className={`fixed top-0 left-0 right-0 z-50 text-[#FAF5E4] transition-all duration-300 ${
+        showFullHeader
+          ? 'border-b border-white/10 bg-[#1B331F] shadow-lg shadow-black/20'
+          : 'border-b border-transparent bg-transparent'
+      }`}
     >
       <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-20">
-        {/* Brand Logo */}
+        {/* Brand Logo: icon-only during hero intro, full wordmark after */}
         <a
           href="#top"
           onClick={handleNavClick}
-          className="flex shrink-0 items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF5E4]/60 rounded-md"
+          className="flex shrink-0 items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF5E4]/60"
           aria-label="Kaaya Home"
         >
           <img
-            src={bananaLogoName}
+            src={showFullHeader ? bananaLogoName : bananaLogo}
             alt="Kaaya"
-            className="h-9 w-auto object-contain sm:h-10"
+            className="h-9 w-auto object-contain transition-opacity duration-300 sm:h-10"
           />
         </a>
 
         {/* Desktop Navigation + Cart Pill */}
-        <div className="hidden items-center gap-7 md:flex">
+        <div
+          className={`hidden items-center gap-7 transition-opacity duration-300 md:flex ${
+            showFullHeader ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
+          aria-hidden={!showFullHeader}
+        >
           <nav aria-label="Primary" className="flex items-center gap-7">
             {NAV_ITEMS.map((item) => (
               <a
@@ -88,7 +113,12 @@ export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
         </div>
 
         {/* Mobile Actions: Cart Pill + Menu Toggle */}
-        <div className="flex items-center gap-3 md:hidden">
+        <div
+          className={`flex items-center gap-3 transition-opacity duration-300 md:hidden ${
+            showFullHeader ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
+          aria-hidden={!showFullHeader}
+        >
           <button
             type="button"
             onClick={onCartClick}
@@ -120,7 +150,7 @@ export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
       </div>
 
       {/* Mobile Dropdown Drawer */}
-      {mobileMenuOpen && (
+      {showFullHeader && mobileMenuOpen && (
         <div className="border-t border-white/10 bg-[#1B331F] px-4 pb-5 pt-3 md:hidden">
           <nav aria-label="Mobile Primary" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (

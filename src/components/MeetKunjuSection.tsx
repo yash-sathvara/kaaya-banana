@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import bananaChipImg from '../assets/images/banana-chips.png'
 import section4Video from '../assets/videos/section_final/section-4-clean.mp4'
 
 interface TraitItem {
@@ -134,21 +135,12 @@ function FlavourIcon() {
 
 function ChipWatermark({ className }: { className: string }) {
   return (
-    <svg
-      viewBox="0 0 80 80"
-      className={`pointer-events-none absolute select-none text-[#2A1F18]/10 ${className}`}
-      fill="none"
+    <img
+      src={bananaChipImg}
+      alt=""
       aria-hidden="true"
-    >
-      <circle cx="40" cy="40" r="34" stroke="currentColor" strokeWidth="2" />
-      <circle cx="40" cy="40" r="26" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
-      <path
-        d="M40 31v18M32 36l16 8M48 36l-16 8"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
+      className={`pointer-events-none absolute select-none object-contain opacity-20 mix-blend-multiply ${className}`}
+    />
   )
 }
 

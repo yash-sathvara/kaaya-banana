@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Check } from 'lucide-react'
+import bananaChipImg from '../assets/images/banana-chips.png'
 import packetYellow from '../assets/images/packet-yellow.png'
 
 const QUICK_LINKS = [
@@ -10,22 +11,12 @@ const QUICK_LINKS = [
 
 function FloatingChipSlice({ className }: { className: string }) {
   return (
-    <svg
-      viewBox="0 0 80 80"
-      className={`pointer-events-none absolute select-none text-[#F3B51A]/15 blur-[1px] ${className}`}
-      fill="none"
+    <img
+      src={bananaChipImg}
+      alt=""
       aria-hidden="true"
-    >
-      <circle cx="40" cy="40" r="34" fill="currentColor" />
-      <circle cx="40" cy="40" r="24" stroke="#1B331F" strokeWidth="1.5" strokeOpacity="0.35" />
-      <path
-        d="M40 31v18M32 36l16 8M48 36l-16 8"
-        stroke="#1B331F"
-        strokeWidth="1.5"
-        strokeOpacity="0.35"
-        strokeLinecap="round"
-      />
-    </svg>
+      className={`pointer-events-none absolute select-none object-contain opacity-20 blur-[1px] ${className}`}
+    />
   )
 }
 
