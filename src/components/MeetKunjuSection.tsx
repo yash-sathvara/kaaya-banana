@@ -1,11 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Volume2, VolumeX } from 'lucide-react'
-import kunjuMascot from '../assets/images/kunju-mascot.png'
-
-interface MeetKunjuSectionProps {
-  /** Pass a looping video URL later to replace the static mascot image */
-  videoSrc?: string
-}
+import type { ReactNode } from 'react'
+import section4Video from '../assets/videos/section_final/section-4.mp4'
 
 interface TraitItem {
   label: string
@@ -181,9 +175,7 @@ const KUNJU_TRAITS: TraitItem[] = [
   },
 ]
 
-export function MeetKunjuSection({ videoSrc }: MeetKunjuSectionProps) {
-  const [isMuted, setIsMuted] = useState(true)
-
+export function MeetKunjuSection() {
   return (
     <section
       id="meet-kunju"
@@ -196,39 +188,20 @@ export function MeetKunjuSection({ videoSrc }: MeetKunjuSectionProps) {
       <ChipWatermark className="bottom-8 right-12 h-24 w-24 -rotate-6" />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Left Column: Mascot / Future Continuous Video */}
+        {/* Left Column: Continuous Muted Looping Video (No Controls) */}
         <div className="relative flex items-center justify-center lg:col-span-5">
-          <div className="relative flex w-full max-w-md items-center justify-center">
-            {videoSrc ? (
-              <>
-                <video
-                  src={videoSrc}
-                  autoPlay
-                  loop
-                  muted={isMuted}
-                  playsInline
-                  className="max-h-[520px] w-full rounded-2xl object-contain"
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsMuted((prev) => !prev)}
-                  className="absolute bottom-3 left-3 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#2A1F18]/85 text-[#FAF5E4] shadow-md transition-transform hover:scale-105"
-                  aria-label={isMuted ? 'Unmute Kunju video' : 'Mute Kunju video'}
-                >
-                  {isMuted ? (
-                    <VolumeX className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </>
-            ) : (
-              <img
-                src={kunjuMascot}
-                alt="Kunju, the Kaaya Kerala banana mascot holding a cup of banana chips"
-                className="max-h-[520px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(42,31,24,0.22)]"
-              />
-            )}
+          <div className="relative flex w-full max-w-sm items-center justify-center overflow-hidden">
+            <video
+              src={section4Video}
+              autoPlay
+              loop
+              muted
+              playsInline
+              disablePictureInPicture
+              controlsList="nodownload noplaybackrate nofullscreen"
+              className="pointer-events-none max-h-[520px] w-full object-contain"
+              aria-label="Kunju enjoying Kaaya Kerala banana chips"
+            />
           </div>
         </div>
 
