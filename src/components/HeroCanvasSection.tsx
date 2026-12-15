@@ -13,27 +13,47 @@ const FRAME_URLS = Object.keys(frameModules)
   .sort()
   .map((key) => frameModules[key])
 
+// Exact frame where Kunju pulls the rope downward (between frames 68 and 80)
+const ROPE_PULL_FRAME = 90
+
 interface HeroCanvasSectionProps {
   onReveal?: () => void
+  onLoadProgress?: (progress: number) => void
+  onReady?: () => void
 }
 
-export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
+export function HeroCanvasSection({
+  onReveal,
+  onLoadProgress,
+  onReady,
+}: HeroCanvasSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const packetRef = useRef<HTMLDivElement>(null)
   const onRevealRef = useRef(onReveal)
+  const onLoadProgressRef = useRef(onLoadProgress)
+  const onReadyRef = useRef(onReady)
 
   useEffect(() => {
     onRevealRef.current = onReveal
   }, [onReveal])
 
   useEffect(() => {
+    onLoadProgressRef.current = onLoadProgress
+  }, [onLoadProgress])
+
+  useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
+
+  useEffect(() => {
     const sectionEl = sectionRef.current
     const canvasEl = canvasRef.current
     if (!sectionEl || !canvasEl || FRAME_URLS.length === 0) return
 
+    let isCancelled = false
     const images: HTMLImageElement[] = new Array(FRAME_URLS.length)
     const state = { frame: 0 }
     let lastDrawnFrame = -1
@@ -47,19 +67,6 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
       lastDrawnFrame = clamped
     }
 
-    FRAME_URLS.forEach((url, idx) => {
-      const img = new Image()
-      img.src = url
-      img.onload = () => {
-        if (idx === 0 && lastDrawnFrame === -1) {
-          renderFrame(0)
-        } else if (Math.round(state.frame) === idx) {
-          renderFrame(idx)
-        }
-      }
-      images[idx] = img
-    })
-
     const handleResize = () => {
       const current = lastDrawnFrame >= 0 ? lastDrawnFrame : Math.round(state.frame)
       renderFrame(current)
@@ -67,33 +74,127 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
 
     window.addEventListener('resize', handleResize)
 
+    const unlockScroll = () => {
+      window.dispatchEvent(
+        new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+      )
+    }
+
+    const lockRaf = window.requestAnimationFrame(() => {
+      window.dispatchEvent(
+        new CustomEvent('kaaya:scroll-lock', {
+          detail: { locked: true, snapTarget: sectionEl },
+        }),
+      )
+    })
+
     const ctx = gsap.context(() => {
       gsap.set(scrimRef.current, { opacity: 0 })
       gsap.set(copyRef.current, { opacity: 0, y: 28 })
       gsap.set(packetRef.current, { opacity: 0, yPercent: -160, scale: 0.95 })
+    }, sectionRef)
 
-      const unlockScroll = () => {
-        window.dispatchEvent(
-          new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
-        )
-      }
+    let loadedCount = 0
 
-      const lockRaf = window.requestAnimationFrame(() => {
-        window.dispatchEvent(
-          new CustomEvent('kaaya:scroll-lock', {
-            detail: { locked: true, snapTarget: sectionEl },
-          }),
-        )
+    const loadFrame = (url: string, idx: number): Promise<void> =>
+      new Promise((resolve) => {
+        const img = new Image()
+        img.src = url
+
+        const finish = () => {
+          if (!isCancelled) {
+            loadedCount += 1
+            onLoadProgressRef.current?.(
+              Math.round((loadedCount / FRAME_URLS.length) * 100),
+            )
+            if (idx === 0 && lastDrawnFrame === -1) {
+              renderFrame(0)
+            }
+          }
+          resolve()
+        }
+
+        img.onload = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().then(finish, finish)
+          } else {
+            finish()
+          }
+        }
+        img.onerror = finish
+        images[idx] = img
       })
 
-      const tl = gsap.timeline({
-        onComplete: unlockScroll,
-      })
+    Promise.all(FRAME_URLS.map((url, idx) => loadFrame(url, idx))).then(() => {
+      if (isCancelled) return
+      onLoadProgressRef.current?.(100)
+      onReadyRef.current?.()
 
-      // Auto-play 106 frames (~24 fps -> ~4.4s) on page load/refresh
-      tl.to(
-        state,
-        {
+      ctx.add(() => {
+        let hasRevealed = false
+        let framesDone = false
+        let revealDone = false
+
+        const maybeUnlock = () => {
+          if (framesDone && revealDone) {
+            unlockScroll()
+          }
+        }
+
+        const revealHero = () => {
+          onRevealRef.current?.()
+
+          const revealTl = gsap.timeline({
+            onComplete: () => {
+              revealDone = true
+              maybeUnlock()
+            },
+          })
+
+          revealTl.to(
+            scrimRef.current,
+            {
+              opacity: 1,
+              duration: 0.7,
+              ease: 'power2.out',
+            },
+            0,
+          )
+
+          revealTl.to(
+            copyRef.current,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.75,
+              ease: 'power3.out',
+            },
+            0.08,
+          )
+
+          revealTl.to(
+            packetRef.current,
+            {
+              opacity: 1,
+              duration: 0.2,
+              ease: 'none',
+            },
+            0.15,
+          )
+
+          revealTl.to(
+            packetRef.current,
+            {
+              yPercent: 0,
+              scale: 1,
+              duration: 0.85,
+              ease: 'power3.out',
+            },
+            0.15,
+          )
+        }
+
+        gsap.to(state, {
           frame: FRAME_URLS.length - 1,
           ease: 'none',
           duration: 4.4,
@@ -102,68 +203,28 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
             if (target !== lastDrawnFrame) {
               renderFrame(target)
             }
+            if (!hasRevealed && target >= ROPE_PULL_FRAME) {
+              hasRevealed = true
+              revealHero()
+            }
           },
-        },
-        0,
-      )
-
-      // Trigger full header & hero overlay reveal as Kunju pulls the rope
-      tl.call(() => {
-        onRevealRef.current?.()
-      }, undefined, 2.4)
-
-      tl.to(
-        scrimRef.current,
-        {
-          opacity: 1,
-          duration: 0.8,
-          ease: 'power2.out',
-        },
-        2.3,
-      )
-
-      tl.to(
-        copyRef.current,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          ease: 'power3.out',
-        },
-        2.45,
-      )
-
-      tl.to(
-        packetRef.current,
-        {
-          opacity: 1,
-          duration: 0.25,
-          ease: 'none',
-        },
-        2.55,
-      )
-
-      tl.to(
-        packetRef.current,
-        {
-          yPercent: 0,
-          scale: 1,
-          duration: 0.95,
-          ease: 'power3.out',
-        },
-        2.55,
-      )
-
-      return () => {
-        window.cancelAnimationFrame(lockRaf)
-      }
-    }, sectionRef)
+          onComplete: () => {
+            framesDone = true
+            if (!hasRevealed) {
+              hasRevealed = true
+              revealHero()
+            }
+            maybeUnlock()
+          },
+        })
+      })
+    })
 
     return () => {
+      isCancelled = true
+      window.cancelAnimationFrame(lockRaf)
       window.removeEventListener('resize', handleResize)
-      window.dispatchEvent(
-        new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
-      )
+      unlockScroll()
       ctx.revert()
     }
   }, [])
@@ -181,7 +242,7 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
         className="absolute inset-0 h-full w-full"
       />
 
-      {/* Readability Gradient Scrim (fades in with overlay text) */}
+      {/* Readability Gradient Scrim (fades in when Kunju pulls the rope) */}
       <div
         ref={scrimRef}
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#122415]/85 via-[#122415]/45 to-transparent"

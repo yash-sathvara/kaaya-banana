@@ -8,6 +8,7 @@ import { Header } from './components/Header'
 import { HeroCanvasSection } from './components/HeroCanvasSection'
 import { HowItsMadeSection } from './components/HowItsMadeSection'
 import { MeetKunjuSection } from './components/MeetKunjuSection'
+import { PageLoader } from './components/PageLoader'
 import { ShopSection } from './components/ShopSection'
 import type { PackWeight, Product } from './data/products'
 
@@ -17,6 +18,8 @@ function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [heroRevealed, setHeroRevealed] = useState(false)
+  const [loadProgress, setLoadProgress] = useState(0)
+  const [isHeroReady, setIsHeroReady] = useState(false)
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -126,6 +129,8 @@ function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[#F3B51A] text-[#2A1F18]">
+      <PageLoader progress={loadProgress} isReady={isHeroReady} />
+
       <Header
         cartCount={totalCount}
         forceFullHeader={heroRevealed}
@@ -133,7 +138,11 @@ function App() {
       />
 
       <main>
-        <HeroCanvasSection onReveal={() => setHeroRevealed(true)} />
+        <HeroCanvasSection
+          onReveal={() => setHeroRevealed(true)}
+          onLoadProgress={setLoadProgress}
+          onReady={() => setIsHeroReady(true)}
+        />
         <HowItsMadeSection />
         <ShopSection onAddToCart={handleAddToCart} />
         <MeetKunjuSection />
