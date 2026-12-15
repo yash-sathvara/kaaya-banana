@@ -72,7 +72,23 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
       gsap.set(copyRef.current, { opacity: 0, y: 28 })
       gsap.set(packetRef.current, { opacity: 0, yPercent: -160, scale: 0.95 })
 
-      const tl = gsap.timeline()
+      const unlockScroll = () => {
+        window.dispatchEvent(
+          new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+        )
+      }
+
+      const lockRaf = window.requestAnimationFrame(() => {
+        window.dispatchEvent(
+          new CustomEvent('kaaya:scroll-lock', {
+            detail: { locked: true, snapTarget: sectionEl },
+          }),
+        )
+      })
+
+      const tl = gsap.timeline({
+        onComplete: unlockScroll,
+      })
 
       // Auto-play 106 frames (~24 fps -> ~4.4s) on page load/refresh
       tl.to(
@@ -137,10 +153,17 @@ export function HeroCanvasSection({ onReveal }: HeroCanvasSectionProps) {
         },
         2.55,
       )
+
+      return () => {
+        window.cancelAnimationFrame(lockRaf)
+      }
     }, sectionRef)
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      window.dispatchEvent(
+        new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+      )
       ctx.revert()
     }
   }, [])

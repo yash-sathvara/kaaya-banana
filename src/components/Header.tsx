@@ -42,6 +42,9 @@ export function Header({
 
   const handleNavClick = () => {
     setMobileMenuOpen(false)
+    window.dispatchEvent(
+      new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+    )
   }
 
   return (
@@ -79,6 +82,7 @@ export function Header({
               <a
                 key={item.href}
                 href={item.href}
+                onClick={handleNavClick}
                 className="text-sm font-medium tracking-wide text-[#FAF5E4]/90 transition-colors duration-200 hover:text-[#F3B51A]"
               >
                 {item.label}

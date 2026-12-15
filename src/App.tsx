@@ -33,7 +33,61 @@ function App() {
     gsap.ticker.add(updateLenis)
     gsap.ticker.lagSmoothing(0)
 
+    let isLocked = false
+
+    const preventWhileLocked = (e: Event) => {
+      if (isLocked) {
+        e.preventDefault()
+      }
+    }
+
+    const preventKeyScrollWhileLocked = (e: KeyboardEvent) => {
+      if (!isLocked) return
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', ' '].includes(e.key)) {
+        e.preventDefault()
+      }
+    }
+
+    const handleScrollLock = (e: Event) => {
+      const { locked, snapTarget } = (
+        e as CustomEvent<{ locked: boolean; snapTarget?: HTMLElement }>
+      ).detail
+
+      if (locked) {
+        isLocked = true
+        if (snapTarget) {
+          // Stop any existing user wheel/momentum first, then glide smoothly with Lenis lock
+          lenis.stop()
+          lenis.start()
+          lenis.scrollTo(snapTarget, {
+            duration: 0.65,
+            lock: true,
+            force: true,
+            onComplete: () => {
+              if (isLocked) {
+                lenis.stop()
+              }
+            },
+          })
+        } else {
+          lenis.stop()
+        }
+      } else {
+        isLocked = false
+        lenis.start()
+      }
+    }
+
+    window.addEventListener('kaaya:scroll-lock', handleScrollLock)
+    window.addEventListener('wheel', preventWhileLocked, { passive: false })
+    window.addEventListener('touchmove', preventWhileLocked, { passive: false })
+    window.addEventListener('keydown', preventKeyScrollWhileLocked)
+
     return () => {
+      window.removeEventListener('kaaya:scroll-lock', handleScrollLock)
+      window.removeEventListener('wheel', preventWhileLocked)
+      window.removeEventListener('touchmove', preventWhileLocked)
+      window.removeEventListener('keydown', preventKeyScrollWhileLocked)
       gsap.ticker.remove(updateLenis)
       lenis.destroy()
     }

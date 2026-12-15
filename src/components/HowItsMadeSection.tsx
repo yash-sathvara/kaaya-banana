@@ -106,39 +106,106 @@ export function HowItsMadeSection() {
       gsap.set(progressFillRef.current, { scaleX: 0, transformOrigin: 'left center' })
       gsap.set(progressDotRef.current, { left: '0%' })
 
-      gsap.to(state, {
+      let isPlaying = false
+
+      const lockScroll = () => {
+        window.dispatchEvent(
+          new CustomEvent('kaaya:scroll-lock', {
+            detail: { locked: true, snapTarget: sectionEl },
+          }),
+        )
+      }
+
+      const unlockScroll = () => {
+        isPlaying = false
+        window.dispatchEvent(
+          new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+        )
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onComplete: unlockScroll,
+        onReverseComplete: unlockScroll,
+      })
+
+      tl.to(state, {
         frame: FRAME_URLS.length - 1,
+        duration: 5,
         ease: 'none',
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.35,
-          onUpdate: (self) => {
-            const target = Math.round(state.frame)
-            if (target !== lastDrawnFrame) {
-              renderFrame(target)
-            }
+        onUpdate: () => {
+          const target = Math.round(state.frame)
+          if (target !== lastDrawnFrame) {
+            renderFrame(target)
+          }
 
-            if (progressFillRef.current) {
-              gsap.set(progressFillRef.current, { scaleX: self.progress })
-            }
-            if (progressDotRef.current) {
-              gsap.set(progressDotRef.current, { left: `${self.progress * 100}%` })
-            }
+          const progress = tl.progress()
+          if (progressFillRef.current) {
+            gsap.set(progressFillRef.current, { scaleX: progress })
+          }
+          if (progressDotRef.current) {
+            gsap.set(progressDotRef.current, { left: `${progress * 100}%` })
+          }
 
-            const nextStep = getStepIndex(self.progress)
-            if (nextStep !== lastStep) {
-              lastStep = nextStep
-              setActiveStepIndex(nextStep)
-            }
-          },
+          const nextStep = getStepIndex(progress)
+          if (nextStep !== lastStep) {
+            lastStep = nextStep
+            setActiveStepIndex(nextStep)
+          }
         },
       })
+
+      let playTimeout: number | undefined
+
+      const playForward = () => {
+        if (isPlaying) return
+        isPlaying = true
+        lockScroll()
+        state.frame = 0
+        lastDrawnFrame = -1
+        lastStep = 0
+        setActiveStepIndex(0)
+        renderFrame(0)
+        window.clearTimeout(playTimeout)
+        playTimeout = window.setTimeout(() => {
+          tl.play(0)
+        }, 650)
+      }
+
+      const playReverse = () => {
+        if (isPlaying) return
+        isPlaying = true
+        lockScroll()
+        const lastIndex = FRAME_URLS.length - 1
+        state.frame = lastIndex
+        lastDrawnFrame = -1
+        lastStep = PROCESS_STEPS.length - 1
+        setActiveStepIndex(PROCESS_STEPS.length - 1)
+        renderFrame(lastIndex)
+        window.clearTimeout(playTimeout)
+        playTimeout = window.setTimeout(() => {
+          tl.reverse(tl.duration())
+        }, 650)
+      }
+
+      ScrollTrigger.create({
+        trigger: sectionEl,
+        start: 'top 25%',
+        end: 'bottom 85%',
+        onEnter: playForward,
+        onEnterBack: playReverse,
+      })
+
+      return () => {
+        window.clearTimeout(playTimeout)
+      }
     }, sectionRef)
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      window.dispatchEvent(
+        new CustomEvent('kaaya:scroll-lock', { detail: { locked: false } }),
+      )
       ctx.revert()
     }
   }, [])
@@ -147,11 +214,11 @@ export function HowItsMadeSection() {
     <section
       ref={sectionRef}
       id="how-its-made"
-      className="relative h-[400vh] w-full bg-[#1B331F]"
+      className="relative h-screen w-full overflow-hidden bg-[#1B331F]"
       aria-label="How Kaaya Banana Chips are made"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Scrubbed Video Frame Canvas */}
+      <div className="relative h-full w-full overflow-hidden">
+        {/* Auto-played Video Frame Canvas */}
         <canvas
           ref={canvasRef}
           className="absolute inset-0 h-full w-full"
