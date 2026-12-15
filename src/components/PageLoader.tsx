@@ -1,45 +1,18 @@
 import { useEffect, useState } from 'react'
+import bananaChipImg from '../assets/images/banana-chips.png'
+import kunjuMascotImg from '../assets/images/kunju-mascot-wbg.png'
 
 interface PageLoaderProps {
   progress: number
   isReady: boolean
 }
 
-function BananaIllustration() {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="h-24 w-24 animate-bounce drop-shadow-[0_12px_18px_rgba(27,51,31,0.16)]"
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* Stem */}
-      <path
-        d="M62 12c2 5 2 9 0 14"
-        stroke="#4A3525"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      {/* Green Nendran Banana Body */}
-      <path
-        d="M62 24c16 8 26 28 24 50-2 18-12 31-26 35-10 3-20-3-24-13 8-8 14-21 15-36 1-14-3-26-10-33 6-4 14-5 21-3Z"
-        fill="#72A441"
-        stroke="#1B331F"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      {/* Highlight Ridge */}
-      <path
-        d="M66 32c10 10 14 26 12 43-1 11-6 21-13 27"
-        stroke="#A4CC66"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      {/* Cute Tip */}
-      <circle cx="48" cy="99" r="3.5" fill="#4A3525" />
-    </svg>
-  )
-}
+const FLOATING_CHIPS = [
+  { className: 'left-[7%] top-[24%] h-20 w-20 -rotate-12 opacity-90 sm:h-28 sm:w-28' },
+  { className: 'left-[13%] top-[56%] h-14 w-14 rotate-45 opacity-55 blur-[1.5px] sm:h-20 sm:w-20' },
+  { className: 'right-[15%] top-[10%] h-14 w-14 rotate-12 opacity-55 blur-[1.5px] sm:h-20 sm:w-20' },
+  { className: 'right-[8%] top-[40%] h-20 w-20 rotate-12 opacity-90 sm:h-28 sm:w-28' },
+]
 
 export function PageLoader({ progress, isReady }: PageLoaderProps) {
   const [shouldRender, setShouldRender] = useState(true)
@@ -56,38 +29,62 @@ export function PageLoader({ progress, isReady }: PageLoaderProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FAF5E4] px-6 text-[#1B331F] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FCF8EB] px-6 text-[#1B331F] transition-opacity duration-500 ${
         isReady ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       role="status"
       aria-live="polite"
       aria-label="Loading Kaaya Banana Chips"
     >
-      {/* Subtle warm radial glow */}
-      <div
-        className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#F3B51A]/20 blur-3xl"
-        aria-hidden="true"
-      />
+      {/* Floating Banana Chips (depth-of-field slices on left & right) */}
+      {FLOATING_CHIPS.map((chip, index) => (
+        <img
+          key={index}
+          src={bananaChipImg}
+          alt=""
+          aria-hidden="true"
+          className={`pointer-events-none absolute select-none object-contain drop-shadow-[0_10px_14px_rgba(42,31,24,0.16)] ${chip.className}`}
+        />
+      ))}
 
+      {/* Center Mascot, Brand & Progress */}
       <div className="relative flex flex-col items-center text-center">
-        <BananaIllustration />
+        {/* Soft Warm Yellow Circular Glow Behind Kunju */}
+        <div className="relative flex items-center justify-center">
+          <div
+            className="pointer-events-none absolute h-44 w-44 rounded-full bg-[#F3B51A]/20 blur-sm sm:h-52 sm:w-52"
+            aria-hidden="true"
+          />
+          <img
+            src={kunjuMascotImg}
+            alt="Kunju mascot"
+            className="relative h-44 w-auto object-contain drop-shadow-[0_14px_18px_rgba(27,51,31,0.16)] sm:h-52"
+          />
+        </div>
 
-        <h1 className="mt-3 font-serif text-4xl font-bold tracking-tight text-[#1B331F] sm:text-5xl">
+        {/* Brand Wordmark */}
+        <h1 className="mt-2 font-serif text-5xl font-bold tracking-tight text-[#1B331F] sm:text-6xl">
           Kaaya
         </h1>
-        <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.22em] text-[#1B331F]/65">
-          Preparing Kerala&apos;s golden crunch
-        </p>
 
-        {/* Progress Bar */}
-        <div className="mt-7 w-56 sm:w-64">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[#1B331F]/12">
+        {/* Subtitle with side divider lines */}
+        <div className="mt-2.5 flex items-center gap-3">
+          <span className="h-px w-6 bg-[#1B331F]/35 sm:w-8" aria-hidden="true" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1B331F]/70 sm:text-xs">
+            Preparing Kerala&apos;s golden crunch
+          </p>
+          <span className="h-px w-6 bg-[#1B331F]/35 sm:w-8" aria-hidden="true" />
+        </div>
+
+        {/* Rounded Progress Bar & Percentage */}
+        <div className="mt-6 w-64 sm:w-80">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1B331F]/12">
             <div
               className="h-full rounded-full bg-[#F3B51A] transition-all duration-150 ease-out"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             />
           </div>
-          <p className="mt-2.5 text-xs font-semibold tabular-nums tracking-widest text-[#1B331F]/70">
+          <p className="mt-2.5 text-sm font-semibold tabular-nums tracking-wider text-[#1B331F]/80">
             {progress}%
           </p>
         </div>
