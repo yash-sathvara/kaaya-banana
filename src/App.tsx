@@ -16,6 +16,7 @@ gsap.registerPlugin(ScrollTrigger)
 function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [heroRevealed, setHeroRevealed] = useState(false)
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -71,10 +72,14 @@ function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[#F3B51A] text-[#2A1F18]">
-      <Header cartCount={totalCount} onCartClick={() => setIsCartOpen(true)} />
+      <Header
+        cartCount={totalCount}
+        forceFullHeader={heroRevealed}
+        onCartClick={() => setIsCartOpen(true)}
+      />
 
       <main>
-        <HeroCanvasSection />
+        <HeroCanvasSection onReveal={() => setHeroRevealed(true)} />
         <HowItsMadeSection />
         <ShopSection onAddToCart={handleAddToCart} />
         <MeetKunjuSection />

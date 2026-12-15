@@ -10,6 +10,7 @@ interface NavItem {
 
 interface HeaderProps {
   cartCount?: number
+  forceFullHeader?: boolean
   onCartClick?: () => void
 }
 
@@ -19,37 +20,25 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Meet Kunju', href: '#meet-kunju' },
 ]
 
-export function Header({ cartCount = 0, onCartClick }: HeaderProps) {
-  const [showFullHeader, setShowFullHeader] = useState(false)
+export function Header({
+  cartCount = 0,
+  forceFullHeader = false,
+  onCartClick,
+}: HeaderProps) {
+  const [scrolledPastIntro, setScrolledPastIntro] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
-      const heroEl = document.getElementById('hero')
-      if (!heroEl) {
-        setShowFullHeader(true)
-        return
-      }
-
-      const rect = heroEl.getBoundingClientRect()
-      const scrollable = Math.max(1, heroEl.offsetHeight - window.innerHeight)
-      const heroProgress = -rect.top / scrollable
-
-      const isFull = heroProgress >= 0.55
-      setShowFullHeader(isFull)
-      if (!isFull) {
-        setMobileMenuOpen(false)
-      }
+      setScrolledPastIntro(window.scrollY > 80)
     }
 
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-    }
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  const showFullHeader = forceFullHeader || scrolledPastIntro
 
   const handleNavClick = () => {
     setMobileMenuOpen(false)
