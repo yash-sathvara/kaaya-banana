@@ -31,19 +31,19 @@ const PROCESS_STEPS: ProcessStep[] = [
     title: 'Fry',
     description:
       'Slow-fried in pure coconut oil until bubbling, crisp, and golden brown.',
-    threshold: 0.25,
+    threshold: 0.18,
   },
   {
     title: 'Lift',
     description:
       'Scooped out at the exact crunch point and drained into a warm serving bowl.',
-    threshold: 0.55,
+    threshold: 0.33,
   },
   {
     title: 'Pack',
     description:
       'Sealed fresh in small batches, ready to crunch straight from the bag.',
-    threshold: 0.78,
+    threshold: 0.45,
   },
 ]
 
@@ -131,7 +131,7 @@ export function HowItsMadeSection() {
 
       tl.to(state, {
         frame: FRAME_URLS.length - 1,
-        duration: 5,
+        duration: 6.5,
         ease: 'none',
         onUpdate: () => {
           const target = Math.round(state.frame)
